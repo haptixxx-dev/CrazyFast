@@ -1,0 +1,3 @@
+add_executable(CrazyFast_Sandbox main.cpp)
+
+target_link_libraries(CrazyFast_Sandbox PRIVATE CrazyFast_Engine)
