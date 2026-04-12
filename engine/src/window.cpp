@@ -3,9 +3,9 @@
 
 namespace cf {
 
-Window::Window(const std::string& title, int width, int height)
+Window::Window(const std::string& title, int width, int height, Uint64 create_flags)
     : m_width(width), m_height(height) {
-    m_window = SDL_CreateWindow(title.c_str(), width, height, SDL_WINDOW_RESIZABLE);
+    m_window = SDL_CreateWindow(title.c_str(), width, height, create_flags);
     if (!m_window) {
         SDL_Log("Failed to create window: %s", SDL_GetError());
     }
