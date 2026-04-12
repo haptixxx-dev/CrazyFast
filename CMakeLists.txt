@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.24)
 project(CrazyFast VERSION 0.1.0 LANGUAGES C CXX)
 
+option(CRAZYFAST_ENABLE_TRACY
+    "Enable Tracy profiler hooks (link TracyClient; connect with Tracy GUI)"
+    OFF)
+
+if(CRAZYFAST_ENABLE_TRACY)
+    set(TRACY_ON_DEMAND ON CACHE BOOL "Tracy: low overhead until profiler connects" FORCE)
+    add_subdirectory(extern/tracy)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

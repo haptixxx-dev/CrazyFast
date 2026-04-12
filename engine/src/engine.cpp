@@ -2,6 +2,7 @@
 #include <crazyfast/core/window.h>
 #include <crazyfast/core/time.h>
 #include <crazyfast/core/input.h>
+#include <crazyfast/debug/profiler.h>
 #include <crazyfast/graphics/renderer.h>
 #include <SDL3/SDL.h>
 
@@ -52,6 +53,7 @@ void Engine::run(Game& game) {
     const uint64_t perf_freq = SDL_GetPerformanceFrequency();
 
     while (m_running) {
+        CF_PROFILE_FRAME();
         const uint64_t frame_start = SDL_GetPerformanceCounter();
 
         float dt = clock.tick();
@@ -67,11 +69,15 @@ void Engine::run(Game& game) {
             m_smoothed_frame_ms += (dt_ms - m_smoothed_frame_ms) * 0.1f;
         }
 
-        Input::update();
-        window.poll_events(m_running);
+        {
+            CF_PROFILE_SCOPE_N("Input");
+            Input::update();
+            window.poll_events(m_running);
+        }
 
         accumulator += dt;
         while (accumulator >= m_config.fixed_timestep) {
+            CF_PROFILE_SCOPE_N("FixedUpdate");
             game.on_fixed_update(m_config.fixed_timestep);
             accumulator -= m_config.fixed_timestep;
         }
@@ -80,11 +86,17 @@ void Engine::run(Game& game) {
                             ? std::clamp(accumulator / m_config.fixed_timestep, 0.0f, 1.0f)
                             : 0.0f;
 
-        game.on_update(dt);
+        {
+            CF_PROFILE_SCOPE_N("Update");
+            game.on_update(dt);
+        }
 
-        renderer.begin_frame();
-        game.on_render(renderer);
-        renderer.end_frame();
+        {
+            CF_PROFILE_SCOPE_N("Render");
+            renderer.begin_frame();
+            game.on_render(renderer);
+            renderer.end_frame();
+        }
 
         if (!m_config.vsync && m_config.max_fps > 0.0f) {
             const float min_frame_s = 1.0f / m_config.max_fps;

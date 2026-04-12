@@ -1,4 +1,5 @@
 #include <crazyfast/physics/physics.h>
+#include <crazyfast/debug/profiler.h>
 #include <crazyfast/ecs/ecs.h>
 
 namespace cf {
@@ -14,6 +15,7 @@ PhysicsWorld::~PhysicsWorld() {
 }
 
 void PhysicsWorld::step(float dt, int sub_steps) {
+    CF_PROFILE_SCOPE_N("Physics");
     b2World_Step(m_world, dt, sub_steps);
 }
 

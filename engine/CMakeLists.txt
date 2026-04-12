@@ -45,3 +45,7 @@ target_compile_definitions(CrazyFast_Engine PUBLIC
     GLM_FORCE_RADIANS
     GLM_FORCE_DEPTH_ZERO_TO_ONE
 )
+
+if(CRAZYFAST_ENABLE_TRACY)
+    target_link_libraries(CrazyFast_Engine PUBLIC Tracy::TracyClient)
+endif()
