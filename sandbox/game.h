@@ -2,7 +2,7 @@
 
 #include <crazyfast/core/engine.h>
 #include <crazyfast/core/input.h>
-#include <crazyfast/graphics/renderer.h>
+#include <crazyfast/graphics/irenderer.h>
 #include <crazyfast/graphics/camera.h>
 #include <crazyfast/ecs/ecs.h>
 #include <crazyfast/physics/physics.h>
@@ -26,7 +26,7 @@ public:
     cf::Entity player_entity;
     b2BodyId player_body;
 
-    void on_init(cf::Renderer& renderer) override {
+    void on_init(cf::IRenderer& renderer) override {
         physics.set_pixels_per_meter(50.0f);
 
         player_body = physics.create_dynamic_body({200.0f, 500.0f});
@@ -153,7 +153,7 @@ public:
         physics.sync_to_ecs(registry);
     }
 
-    void on_render(cf::Renderer& renderer) override {
+    void on_render(cf::IRenderer& renderer) override {
         renderer.clear(0.12f, 0.12f, 0.18f);
 
         auto ground_view = registry.view<cf::Transform, Ground>();

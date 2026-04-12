@@ -2,12 +2,31 @@
 #include <crazyfast/core/window.h>
 #include <crazyfast/core/time.h>
 #include <crazyfast/core/input.h>
-#include <crazyfast/graphics/renderer.h>
+#include <crazyfast/graphics/irenderer.h>
+#include <crazyfast/graphics/sdl_renderer.h>
+#include <crazyfast/graphics/gpu_renderer.h>
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <memory>
 
 namespace cf {
+
+namespace {
+
+std::unique_ptr<IRenderer> make_renderer(SDL_Window* window, const EngineConfig& config) {
+    if (config.renderer_backend == RendererBackend::Gpu) {
+        auto gpu = std::make_unique<GpuRenderer>(window, config.vsync);
+        if (gpu->is_valid()) {
+            return gpu;
+        }
+        SDL_Log("GPU renderer failed to initialize, falling back to SDL_Renderer: %s",
+                SDL_GetError());
+    }
+    return std::make_unique<SdlRenderer>(window, config.vsync);
+}
+
+} // namespace
 
 Engine::Engine(const std::string& title, int width, int height) {
     m_config.title = title;
@@ -36,13 +55,14 @@ void Engine::run(Game& game) {
         return;
     }
 
-    Renderer renderer(window.get_handle(), m_config.vsync);
-    if (!renderer.is_valid()) {
+    auto renderer = make_renderer(window.get_handle(), m_config);
+    if (!renderer || !renderer->is_valid()) {
+        SDL_Log("Failed to create renderer");
         SDL_Quit();
         return;
     }
 
-    game.on_init(renderer);
+    game.on_init(*renderer);
 
     m_running = true;
     Clock clock;
@@ -82,9 +102,9 @@ void Engine::run(Game& game) {
 
         game.on_update(dt);
 
-        renderer.begin_frame();
-        game.on_render(renderer);
-        renderer.end_frame();
+        renderer->begin_frame();
+        game.on_render(*renderer);
+        renderer->end_frame();
 
         if (!m_config.vsync && m_config.max_fps > 0.0f) {
             const float min_frame_s = 1.0f / m_config.max_fps;
