@@ -23,7 +23,12 @@ set(IMGUI_SOURCES
 # stb implementation
 set(STB_SOURCES src/stb_impl.cpp)
 
-add_library(CrazyFast_Engine STATIC ${ENGINE_SOURCES} ${IMGUI_SOURCES} ${STB_SOURCES})
+if(CRAZYFAST_HOT_RELOAD)
+    add_library(CrazyFast_Engine SHARED ${ENGINE_SOURCES} ${IMGUI_SOURCES} ${STB_SOURCES})
+    set_target_properties(CrazyFast_Engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
+else()
+    add_library(CrazyFast_Engine STATIC ${ENGINE_SOURCES} ${IMGUI_SOURCES} ${STB_SOURCES})
+endif()
 
 target_include_directories(CrazyFast_Engine PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
