@@ -239,12 +239,10 @@ bool GpuRenderer::create_pipelines(SDL_GPUTextureFormat color_format) {
 }
 
 void GpuRenderer::destroy_gpu_resources() {
-    if (m_device) {
-        SDL_WaitForGPUIdle(m_device);
+    if (!m_device) {
+        return;
     }
-    if (m_device && m_window) {
-        SDL_ReleaseWindowFromGPUDevice(m_device, m_window);
-    }
+    SDL_WaitForGPUIdle(m_device);
     if (m_pipeline_solid) {
         SDL_ReleaseGPUGraphicsPipeline(m_device, m_pipeline_solid);
         m_pipeline_solid = nullptr;
@@ -278,10 +276,12 @@ void GpuRenderer::destroy_gpu_resources() {
         m_transfer_buffer = nullptr;
     }
     m_buffer_capacity = 0;
-    if (m_device) {
-        SDL_DestroyGPUDevice(m_device);
-        m_device = nullptr;
+    if (m_window) {
+        SDL_ReleaseWindowFromGPUDevice(m_device, m_window);
+        m_window = nullptr;
     }
+    SDL_DestroyGPUDevice(m_device);
+    m_device = nullptr;
 }
 
 bool GpuRenderer::ensure_vertex_capacity(Uint32 needed_bytes) {
@@ -356,8 +356,7 @@ void GpuRenderer::end_frame() {
         return;
     }
 
-    const glm::mat4 clip = clip_from_pixel_bounds(static_cast<float>(dw), static_cast<float>(dh));
-    const glm::mat4 mvp = clip * m_view_projection;
+    const glm::mat4 mvp = m_view_projection;
 
     const Uint32 vbytes = static_cast<Uint32>(m_vertices.size() * sizeof(Vertex));
 
@@ -461,18 +460,16 @@ void GpuRenderer::draw_quad(glm::vec2 position, glm::vec2 size, glm::vec4 color)
     if (!m_device) {
         return;
     }
-    glm::vec4 t = m_view_projection * glm::vec4(position, 0.0f, 1.0f);
-    const glm::vec2 c(t.x, t.y);
     const float hx = size.x * 0.5f;
     const float hy = size.y * 0.5f;
     const size_t base = m_vertices.size();
     const Vertex quad[6] = {
-        {c.x - hx, c.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
-        {c.x + hx, c.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
-        {c.x + hx, c.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
-        {c.x - hx, c.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
-        {c.x + hx, c.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
-        {c.x - hx, c.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x - hx, position.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x + hx, position.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x + hx, position.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x - hx, position.y - hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x + hx, position.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
+        {position.x - hx, position.y + hy, color.r, color.g, color.b, color.a, 0.0f, 0.0f},
     };
     m_vertices.insert(m_vertices.end(), std::begin(quad), std::end(quad));
     DrawOp op{};
@@ -496,8 +493,6 @@ void GpuRenderer::draw_textured_quad(glm::vec2 position, glm::vec2 size, const G
         return;
     }
     glm::vec4 tcol(tint.r, tint.g, tint.b, tint.a);
-    glm::vec4 t = m_view_projection * glm::vec4(position, 0.0f, 1.0f);
-    const glm::vec2 c(t.x, t.y);
     const float hx = size.x * 0.5f;
     const float hy = size.y * 0.5f;
     const float ux = uv_rect.x;
@@ -506,12 +501,12 @@ void GpuRenderer::draw_textured_quad(glm::vec2 position, glm::vec2 size, const G
     const float uh = uv_rect.w;
     const size_t base = m_vertices.size();
     const Vertex quad[6] = {
-        {c.x - hx, c.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy},
-        {c.x + hx, c.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy},
-        {c.x + hx, c.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy + uh},
-        {c.x - hx, c.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy},
-        {c.x + hx, c.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy + uh},
-        {c.x - hx, c.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy + uh},
+        {position.x - hx, position.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy},
+        {position.x + hx, position.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy},
+        {position.x + hx, position.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy + uh},
+        {position.x - hx, position.y - hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy},
+        {position.x + hx, position.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux + uw, uy + uh},
+        {position.x - hx, position.y + hy, tcol.r, tcol.g, tcol.b, tcol.a, ux, uy + uh},
     };
     m_vertices.insert(m_vertices.end(), std::begin(quad), std::end(quad));
     DrawOp op{};
