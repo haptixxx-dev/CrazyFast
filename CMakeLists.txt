@@ -12,6 +12,14 @@ endif()
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
+option(CRAZYFAST_HOT_RELOAD
+    "Shared engine + game module; sandbox host reloads libcrazyfast_game when rebuilt"
+    OFF)
+
+if(CRAZYFAST_HOT_RELOAD)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 # SDL3
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
