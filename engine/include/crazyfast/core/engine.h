@@ -23,6 +23,10 @@ struct EngineConfig {
     int height = 720;
     float fixed_timestep = 1.0f / 60.0f;
     bool vsync = true;
+    /// Retina / fractional-scale friendly back buffer when the platform supports it.
+    bool high_pixel_density = true;
+    /// Caps frame rate when vsync is off (0 = uncapped). Ignored while vsync is on.
+    float max_fps = 0.0f;
 };
 
 class Engine {
@@ -38,12 +42,21 @@ public:
     void quit();
 
     float get_fps() const { return m_fps; }
+    /// Unclamped frame delta from the last tick (seconds).
+    float get_delta_time() const { return m_last_dt; }
+    /// Fraction [0,1] of the current fixed step consumed (for render interpolation).
+    float get_fixed_update_alpha() const { return m_fixed_alpha; }
+    /// Exponential moving average frame time in milliseconds (stabilized FPS readout).
+    float get_smoothed_frame_time_ms() const { return m_smoothed_frame_ms; }
     bool is_running() const { return m_running; }
 
 private:
     EngineConfig m_config;
     bool m_running = false;
     float m_fps = 0.0f;
+    float m_last_dt = 0.0f;
+    float m_fixed_alpha = 0.0f;
+    float m_smoothed_frame_ms = 0.0f;
 };
 
 } // namespace cf

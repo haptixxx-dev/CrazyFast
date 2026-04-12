@@ -7,12 +7,14 @@ namespace cf {
 
 class Window {
 public:
-    Window(const std::string& title, int width, int height);
+    Window(const std::string& title, int width, int height,
+           Uint64 create_flags = SDL_WINDOW_RESIZABLE);
     ~Window();
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
 
+    bool is_valid() const { return m_window != nullptr; }
     SDL_Window* get_handle() const { return m_window; }
     int get_width() const { return m_width; }
     int get_height() const { return m_height; }

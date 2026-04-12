@@ -3,13 +3,13 @@
 
 namespace cf {
 
-Renderer::Renderer(SDL_Window* window) : m_window(window) {
+Renderer::Renderer(SDL_Window* window, bool vsync) : m_window(window) {
     m_renderer = SDL_CreateRenderer(m_window, nullptr);
     if (!m_renderer) {
         SDL_Log("Failed to create renderer: %s", SDL_GetError());
         return;
     }
-    SDL_SetRenderVSync(m_renderer, 1);
+    SDL_SetRenderVSync(m_renderer, vsync ? 1 : 0);
 }
 
 Renderer::~Renderer() {
@@ -19,6 +19,9 @@ Renderer::~Renderer() {
 }
 
 void Renderer::begin_frame() {
+    if (!m_renderer) {
+        return;
+    }
     m_draw_calls = 0;
     SDL_SetRenderDrawColorFloat(m_renderer, m_clear_color[0], m_clear_color[1],
                                  m_clear_color[2], m_clear_color[3]);
@@ -26,6 +29,9 @@ void Renderer::begin_frame() {
 }
 
 void Renderer::end_frame() {
+    if (!m_renderer) {
+        return;
+    }
     SDL_RenderPresent(m_renderer);
 }
 
@@ -37,6 +43,9 @@ void Renderer::clear(float r, float g, float b, float a) {
 }
 
 void Renderer::draw_quad(glm::vec2 position, glm::vec2 size, glm::vec4 color) {
+    if (!m_renderer) {
+        return;
+    }
     // Apply view-projection transform
     glm::vec4 transformed = m_view_projection * glm::vec4(position, 0.0f, 1.0f);
 
@@ -54,6 +63,9 @@ void Renderer::draw_quad(glm::vec2 position, glm::vec2 size, glm::vec4 color) {
 void Renderer::draw_textured_quad(glm::vec2 position, glm::vec2 size,
                                    SDL_Texture* texture,
                                    glm::vec4 uv_rect, glm::vec4 tint) {
+    if (!m_renderer) {
+        return;
+    }
     glm::vec4 transformed = m_view_projection * glm::vec4(position, 0.0f, 1.0f);
 
     // Get texture dimensions for UV -> pixel conversion

@@ -10,11 +10,13 @@ namespace cf {
 
 class Renderer {
 public:
-    Renderer(SDL_Window* window);
+    Renderer(SDL_Window* window, bool vsync = true);
     ~Renderer();
 
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
+
+    bool is_valid() const { return m_renderer != nullptr; }
 
     void begin_frame();
     void end_frame();
