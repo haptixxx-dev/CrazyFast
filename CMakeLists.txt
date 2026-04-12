@@ -37,6 +37,8 @@ set(BOX2D_SAMPLES OFF CACHE BOOL "" FORCE)
 set(BOX2D_UNIT_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(extern/box2d)
 
+option(CRAZYFAST_USE_GPU_BY_DEFAULT "Use SDL GPU as default renderer backend in EngineConfig" ON)
+
 # Engine and sandbox
 add_subdirectory(engine)
 add_subdirectory(sandbox)

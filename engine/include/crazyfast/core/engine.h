@@ -5,15 +5,20 @@
 
 namespace cf {
 
-class Renderer;
+class IRenderer;
+
+enum class RendererBackend {
+    Sdl2D,
+    Gpu,
+};
 
 class Game {
 public:
     virtual ~Game() = default;
-    virtual void on_init(Renderer& renderer) {}
+    virtual void on_init(IRenderer& renderer) {}
     virtual void on_update(float dt) {}
     virtual void on_fixed_update(float dt) {}
-    virtual void on_render(Renderer& renderer) {}
+    virtual void on_render(IRenderer& renderer) {}
     virtual void on_shutdown() {}
 };
 
@@ -27,6 +32,11 @@ struct EngineConfig {
     bool high_pixel_density = true;
     /// Caps frame rate when vsync is off (0 = uncapped). Ignored while vsync is on.
     float max_fps = 0.0f;
+#if defined(CRAZYFAST_USE_GPU_BY_DEFAULT) && CRAZYFAST_USE_GPU_BY_DEFAULT
+    RendererBackend renderer_backend = RendererBackend::Gpu;
+#else
+    RendererBackend renderer_backend = RendererBackend::Sdl2D;
+#endif
 };
 
 class Engine {
